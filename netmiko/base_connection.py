@@ -203,6 +203,7 @@ class BaseConnection:
         auto_connect: bool = True,
         delay_factor_compat: bool = False,
         disable_lf_normalization: bool = False,
+        skip_session_prep: bool = False
     ) -> None:
         """
         Initialize attributes for establishing connection to target device.
@@ -321,6 +322,8 @@ class BaseConnection:
 
         :param disable_lf_normalization: Disable Netmiko's linefeed normalization behavior
                 (default: False)
+
+        :param skip_session_prep: Disable session preparation if desired (default: False)
         """
 
         self.remote_conn: Union[
@@ -383,6 +386,7 @@ class BaseConnection:
             self.global_delay_factor = 0.1
         self.session_log = None
         self._session_log_close = False
+        self.skip_session_prep = skip_session_prep
 
         # prevent logging secret data
         no_log = {}
@@ -498,7 +502,8 @@ class BaseConnection:
         """Decouple connection creation from __init__ for mocking."""
         self._modify_connection_params()
         self.establish_connection()
-        self._try_session_preparation()
+        if not self.skip_session_prep:
+            self._try_session_preparation()
 
     def __enter__(self) -> "BaseConnection":
         """Establish a session using a Context Manager."""
