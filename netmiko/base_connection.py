@@ -1669,6 +1669,7 @@ A paramiko SSHException occurred during connection creation:
         ttp_template: Optional[str] = None,
         use_genie: bool = False,
         cmd_verify: bool = True,
+        append_return: bool = True,
     ) -> Union[str, List[Any], Dict[str, Any]]:
         """Execute command_string on the SSH channel using a pattern-based mechanism. Generally
         used for show commands. By default this method will keep waiting to receive data until the
@@ -1767,7 +1768,7 @@ before timing out.\n"""
             search_pattern = self._prompt_handler(auto_find_prompt)
 
         if normalize:
-            command_string = self.normalize_cmd(command_string)
+            command_string = self.normalize_cmd(command_string, append_return=append_return)
 
         # Start the clock
         start_time = time.time()
@@ -1978,14 +1979,15 @@ You can also look at the Netmiko session_log or debug log for more information.
         else:
             return a_string
 
-    def normalize_cmd(self, command: str) -> str:
+    def normalize_cmd(self, command: str, append_return=True) -> str:
         """Normalize CLI commands to have a single trailing newline.
 
         :param command: Command that may require line feed to be normalized
         :type command: str
         """
         command = command.rstrip()
-        command += self.RETURN
+        if append_return:
+            command += self.RETURN
         return command
 
     def check_enable_mode(self, check_string: str = "") -> bool:
